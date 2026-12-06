@@ -1,0 +1,32 @@
+name: Build Fedora package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    defaults:
+      run:
+        working-directory: src/app
+    steps:
+      - name: Install build tools
+        working-directory: .
+        run: dnf install -y git nodejs npm rpm-build libxcrypt-compat xz tar gzip
+
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build RPM
+        run: npm run dist:rpm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 3dmodelviewer-rpm
+          path: src/app/dist/*.rpm
+          if-no-files-found: error

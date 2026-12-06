@@ -1,0 +1,58 @@
+{
+  "name": "3dmodelviewer",
+  "version": "0.1.0",
+  "description": "Simple 3D model viewer",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "install-desktop": "bash scripts/install-desktop-entry.sh",
+    "dist:rpm": "electron-builder --linux rpm"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Lars Fagerbakke",
+  "license": "MIT",
+  "homepage": "https://github.com/larsfagerbakke/3dmodelviewer",
+  "build": {
+    "appId": "com.larsfagerbakke.3dmodelviewer",
+    "productName": "3D Model Viewer",
+    "executableName": "3dmodelviewer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "node_modules/three/build/**/*",
+      "node_modules/three/examples/jsm/controls/OrbitControls.js",
+      "node_modules/three/examples/jsm/loaders/STLLoader.js",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "rpm"
+      ],
+      "icon": "assets/icon.png",
+      "category": "Graphics",
+      "maintainer": "Lars Fagerbakke",
+      "synopsis": "View STL and G-code files",
+      "mimeTypes": [
+        "model/stl",
+        "application/sla",
+        "text/x-gcode"
+      ],
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "3dmodelviewer"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+  <title>3D Model Viewer</title>
+  <style>
+    html { accent-color: #d65db1; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1f24; font-family: system-ui, sans-serif; color: #ddd; }
+    #view { position: absolute; inset: 0; }
+    canvas { display: block; }
+    #bar { position: absolute; top: 10px; left: 10px; display: flex; gap: 8px; align-items: center; }
+    button { background: #33363f; color: #eee; border: 1px solid #50545f; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+    button:hover { background: #404450; border-color: #d65db1; }
+    button:active { background: #d65db1; color: #fff; }
+    #info { font-size: 13px; opacity: .8; }
+    #hint { position: absolute; bottom: 10px; left: 10px; font-size: 12px; opacity: .55; }
+    #empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 18px; opacity: .5; }
+    #layers { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); width: min(720px, 80%); display: none; flex-direction: column; gap: 6px; align-items: stretch; background: #25272eee; padding: 10px 14px; border-radius: 8px; border: 1px solid #3a3e48; }
+    #layers input[type=range] { width: 100%; }
+    #layers .row { display: flex; gap: 16px; justify-content: space-between; font-size: 13px; }
+    body.drag #view { outline: 3px dashed #d65db1; outline-offset: -8px; }
+  </style>
+</head>
+<body>
+  <div id="view"></div>
+  <div id="bar"><button id="open">Open…</button><button id="reset">Reset view</button><button id="wire">Wireframe</button><span id="info"></span></div>
+  <div id="layers">
+    <div class="row" style="gap:10px"><button id="play" title="Play from first layer" style="width:36px;padding:4px 0">&#9654;</button><input type="range" id="layerSlider" min="1" max="1" value="1"></div>
+    <div class="row"><span id="layerLabel"></span>
+      <label><input type="checkbox" id="single"> Single layer</label>
+      <label><input type="checkbox" id="travel"> Travel moves</label></div>
+  </div>
+  <div id="empty">Open or drop an .stl or .gcode file</div>
+  <div id="hint">Left-drag: rotate · Right-drag / Shift+drag: pan · Wheel: zoom · Middle-drag: zoom</div>
+  <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>
