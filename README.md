@@ -57,7 +57,7 @@ sudo dnf install rpm-build libxcrypt-compat
 
 Versions are `X.Y` (the first release is **1.0**). CI is the only thing that sets them, from git tags `vX.Y`:
 
-- Every push or merge to `main` builds the RPM and publishes a GitHub release
+- Every push or merge to `main` that changes something under `src/app/` builds the RPM and publishes a GitHub release
   named **3D Model Viewer X.Y** with tag `vX.Y`. **Y is increased by one** each time.
 - To increase **X** (which resets Y to 0), put `[major]` in the commit message
   (for a squash merge, in the PR title), or run the workflow manually and choose `major`.
