@@ -53,7 +53,17 @@ Building needs `rpm-build` and `libxcrypt-compat` (used by the bundled `fpm`):
 sudo dnf install rpm-build libxcrypt-compat
 ```
 
-Every push to `main` is also built by GitHub Actions, and the RPM is attached to the run as an artifact.
+## Versioning and releases
+
+Versions are `X.Y` (the first release is **1.0**). CI is the only thing that sets them, from git tags `vX.Y`:
+
+- Every push or merge to `main` builds the RPM and publishes a GitHub release
+  named **3D Model Viewer X.Y** with tag `vX.Y`. **Y is increased by one** each time.
+- To increase **X** (which resets Y to 0), put `[major]` in the commit message
+  (for a squash merge, in the PR title), or run the workflow manually and choose `major`.
+
+The RPM's package version is `X.Y.0` because RPM and npm expect three parts.
+The `version` in `package.json` is a placeholder that CI overrides.
 
 ## Project layout
 

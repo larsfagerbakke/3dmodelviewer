@@ -1,32 +1,70 @@
-name: Build Fedora package
+name: Build and release
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      bump:
+        description: "Which part of the version to increase"
+        type: choice
+        options: [minor, major]
+        default: minor
+
+permissions:
+  contents: write
+
+# One release at a time so two pushes can't pick the same version.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   rpm:
     runs-on: ubuntu-latest
     container: fedora:latest
-    defaults:
-      run:
-        working-directory: src/app
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Install build tools
-        working-directory: .
-        run: dnf install -y git nodejs npm rpm-build libxcrypt-compat xz tar gzip
+        run: dnf install -y git gh nodejs npm rpm-build libxcrypt-compat xz tar gzip
 
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Work out version (X.Y)
+        id: ver
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          INPUT_BUMP: ${{ inputs.bump }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          latest=$(git tag -l 'v[0-9]*.[0-9]*' | sed 's/^v//' | sort -t. -k1,1n -k2,2n | tail -1)
+          bump=minor
+          if [ "$INPUT_BUMP" = "major" ] || printf '%s' "$COMMIT_MSG" | grep -qiF '[major]'; then bump=major; fi
+          if [ -z "$latest" ]; then
+            version=1.0
+          else
+            x=${latest%%.*}; y=${latest#*.}
+            if [ "$bump" = major ]; then version="$((x+1)).0"; else version="$x.$((y+1))"; fi
+          fi
+          echo "Latest: ${latest:-none}  bump: $bump  ->  $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Install dependencies
+        working-directory: src/app
         run: npm ci
 
       - name: Build RPM
-        run: npm run dist:rpm
+        working-directory: src/app
+        run: npm run dist:rpm -- -c.extraMetadata.version=${{ steps.ver.outputs.version }}.0
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 3dmodelviewer-rpm
-          path: src/app/dist/*.rpm
-          if-no-files-found: error
+      - name: Create GitHub release
+        run: |
+          gh release create "v${{ steps.ver.outputs.version }}" src/app/dist/*.rpm \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "3D Model Viewer ${{ steps.ver.outputs.version }}" \
+            --generate-notes
