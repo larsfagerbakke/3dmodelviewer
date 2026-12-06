@@ -23,8 +23,6 @@ jobs:
   rpm:
     runs-on: ubuntu-latest
     container: fedora:latest
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Install build tools
         run: dnf install -y git gh nodejs npm rpm-build libxcrypt-compat xz tar gzip
@@ -59,9 +57,11 @@ jobs:
 
       - name: Build RPM
         working-directory: src/app
-        run: npm run dist:rpm -- -c.extraMetadata.version=${{ steps.ver.outputs.version }}.0
+        run: npm run dist:rpm -- --publish never -c.extraMetadata.version=${{ steps.ver.outputs.version }}.0
 
       - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${{ steps.ver.outputs.version }}" src/app/dist/*.rpm \
             --repo "$GITHUB_REPOSITORY" \
